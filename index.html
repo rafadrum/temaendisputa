@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELIGE — Una historia interactiva · Tema en Disputa</title>
+<meta name="description" content="Historia interactiva de Tema en Disputa sobre la ilusión de elección en un régimen totalitario.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Poppins:wght@700&family=Lora:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#b3261e; --red-d:#7a1712; --cream:#efe6d2; --paper:#e4d8bf;
+  --ink:#16130f; --steel:#3b454c; --muted:#8c8273; --gold:#d8a531;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--cream);font-family:'Source Serif 4',Georgia,serif;overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+.app{min-height:100vh;display:flex;flex-direction:column;max-width:1200px;margin:0 auto;padding:18px 28px 22px}
+
+/* ---- barra superior ---- */
+.top{display:flex;align-items:center;gap:18px;font-family:'Oswald',sans-serif;letter-spacing:.12em;font-size:13px;color:var(--muted);text-transform:uppercase}
+.top .brand{color:var(--cream);font-weight:700;letter-spacing:.25em}
+.top .brand span{color:var(--red)}
+.meter{flex:1;display:flex;align-items:center;gap:10px;max-width:340px;margin-left:auto}
+.meter .bar{flex:1;height:8px;background:#2a2520;border-radius:1px;overflow:hidden}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,#7a1712,#e0392d);transition:width .9s ease}
+.meter svg{width:22px;height:22px}
+.ends{white-space:nowrap}
+.ends b{color:var(--cream)}
+.iconbtn{background:none;border:1px solid #3a332b;color:var(--muted);padding:5px 10px;font-family:'Oswald';letter-spacing:.1em;font-size:12px}
+.iconbtn:hover{color:var(--cream);border-color:var(--muted)}
+
+/* ---- escena ---- */
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:14px}
+.screen{animation:fadeIn .7s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.art{width:100%;aspect-ratio:800/330;border:1px solid #2e2822;background:#0c0b09;overflow:hidden;position:relative}
+.art svg{width:100%;height:100%;display:block}
+.art .tag{position:absolute;left:14px;top:12px;font-family:'Oswald';font-size:12px;letter-spacing:.2em;background:var(--red);color:var(--cream);padding:3px 9px;text-transform:uppercase}
+.body{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;margin-top:20px;align-items:start}
+h2{font-family:'Oswald';font-weight:600;font-size:clamp(24px,3vw,36px);line-height:1.1;letter-spacing:.02em;margin-bottom:10px;text-transform:uppercase}
+.text p{font-size:clamp(17px,1.55vw,21px);line-height:1.5;color:#e6dcc6}
+.text p+p{margin-top:10px}
+.quote{font-style:italic;color:#fff}
+.choices{display:flex;flex-direction:column;gap:12px}
+.choices .q{font-family:'Oswald';letter-spacing:.18em;font-size:13px;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
+.choice{display:flex;gap:14px;align-items:stretch;text-align:left;background:#1f1b16;border:1px solid #3a332b;color:var(--cream);padding:0;transition:all .2s}
+.choice .k{font-family:'Oswald';font-weight:700;font-size:28px;background:#2b251f;color:var(--red);display:flex;align-items:center;justify-content:center;min-width:58px}
+.choice .c{padding:12px 14px 12px 0}
+.choice .l{font-family:'Oswald';font-size:20px;letter-spacing:.03em;text-transform:uppercase;display:block}
+.choice .s{font-size:15px;color:var(--muted);display:block;margin-top:2px}
+.choice:hover,.choice:focus-visible{border-color:var(--red);background:#2a1f19;outline:none;transform:translateX(4px)}
+.choice:hover .k{background:var(--red);color:var(--cream)}
+.path{margin-top:16px;font-family:'Oswald';font-size:12px;letter-spacing:.12em;color:#6f665a;text-transform:uppercase}
+.path b{color:#a69a87;font-weight:400}
+
+/* ---- portada ---- */
+.cover{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.kicker{font-family:'Oswald';letter-spacing:.3em;font-size:14px;color:var(--red);text-transform:uppercase}
+.big{font-family:'Oswald';font-weight:700;font-size:clamp(80px,13vw,170px);line-height:.85;letter-spacing:-.01em;margin:10px 0 14px}
+.big span{color:var(--red)}
+.lead{font-size:clamp(19px,1.8vw,24px);line-height:1.4;color:#e6dcc6;max-width:30ch}
+.lead i{color:var(--red);font-style:italic}
+.cta{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{font-family:'Oswald';letter-spacing:.15em;text-transform:uppercase;font-size:16px;padding:14px 26px;border:1px solid var(--red);background:var(--red);color:var(--cream)}
+.btn:hover{background:var(--red-d)}
+.btn.ghost{background:none;color:var(--cream);border-color:#4a4137}
+.btn.ghost:hover{border-color:var(--cream)}
+.rules{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rules div{border-top:2px solid var(--red);padding-top:8px;font-size:15px;color:#cfc4ae}
+.rules b{display:block;font-family:'Oswald';letter-spacing:.15em;font-size:13px;color:var(--cream);text-transform:uppercase}
+.poster{aspect-ratio:3/4;max-height:72vh;margin-left:auto;width:100%;border:1px solid #2e2822}
+.poster svg{width:100%;height:100%;display:block}
+
+/* ---- finales ---- */
+.ending{text-align:center;max-width:860px;margin:0 auto;animation:fadeIn 1.2s ease both}
+.ending .art{aspect-ratio:800/260;border:none;background:none}
+.stamp{display:inline-block;font-family:'Oswald';font-weight:700;font-size:clamp(40px,7vw,84px);letter-spacing:.06em;color:var(--red);border:6px solid var(--red);padding:2px 26px;transform:rotate(-4deg);margin:6px 0 18px;text-transform:uppercase;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) .5s both;mix-blend-mode:screen}
+.stamp.alive{color:#c9bfa9;border-color:#c9bfa9}
+@keyframes stamp{from{opacity:0;transform:rotate(-4deg) scale(2.2)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+.ending .etitle{font-family:'Oswald';letter-spacing:.2em;font-size:14px;color:var(--muted);text-transform:uppercase}
+.ending p{font-size:clamp(18px,1.7vw,22px);line-height:1.55;color:#e6dcc6;margin-top:12px}
+.ending .ctx{margin:22px auto 0;max-width:700px;font-size:15px;line-height:1.5;color:#a89d89;border:1px solid #2e2822;padding:12px 16px;text-align:left}
+.ending .ctx b{font-family:'Oswald';letter-spacing:.15em;color:var(--red);font-weight:600;font-size:12px;text-transform:uppercase;display:block;margin-bottom:3px}
+.ending .cta{justify-content:center}
+
+/* ---- mapa de decisiones ---- */
+.tree{width:100%;max-height:62vh}
+.tree text{font-family:'Oswald';letter-spacing:.05em}
+.legend{display:flex;gap:22px;justify-content:center;font-family:'Oswald';font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+
+/* ---- reflexión ---- */
+.reflect{max-width:980px;margin:0 auto;text-align:center}
+.reflect .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:26px 0}
+.reflect .duo>div{border:1px solid #3a332b;padding:22px}
+.reflect .duo .h{font-family:'Oswald';font-size:clamp(28px,3.4vw,44px);text-transform:uppercase}
+.reflect .duo .h.no{color:var(--red)}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-family:'Oswald';letter-spacing:.12em;text-transform:uppercase;margin:16px 0}
+.flow span{border:1px solid #4a4137;padding:10px 14px}
+.flow .x{border-color:var(--red);color:var(--red);position:relative}
+.flow em{color:var(--muted);font-style:normal}
+.qs{text-align:left;max-width:720px;margin:20px auto 0;counter-reset:q}
+.qs li{list-style:none;font-size:clamp(17px,1.5vw,20px);line-height:1.45;padding:10px 0 10px 44px;position:relative;border-top:1px solid #2e2822;color:#e6dcc6}
+.qs li:before{counter-increment:q;content:counter(q,decimal-leading-zero);position:absolute;left:0;top:10px;font-family:'Oswald';color:var(--red)}
+
+.foot{font-family:'Oswald';text-transform:uppercase;margin-top:22px;border-top:2px solid var(--red);padding-top:12px}
+.frow{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.frow.main{font-size:12px;letter-spacing:.12em;color:#8c8273;line-height:1.7}
+.frow.main b{color:var(--cream);font-weight:600;letter-spacing:.14em}
+.frow.main div:first-child b{display:block;font-size:14px}
+.frow.main div:first-child span{display:block}
+.frow.main .r{display:grid;grid-template-columns:auto auto;column-gap:12px;align-content:start;text-align:left}
+.frow.main .lbl{color:var(--red);font-size:11px;letter-spacing:.2em}
+.frow.keys{margin-top:10px;font-size:10.5px;letter-spacing:.15em;color:#5a5248}
+.tdm{display:flex;flex-direction:column;align-items:flex-start;text-transform:none}
+.tdm .te{font-family:'Poppins',sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;color:var(--cream)}
+.tdm .di{font-family:'Poppins',sans-serif;font-weight:700;font-size:26px;line-height:1;letter-spacing:.02em;color:var(--cream)}
+.frow.main .tdm .ul{display:flex;width:100%;max-width:150px;height:4px;margin-top:4px}
+.tdm .ul i{flex:1;display:block}.tdm .ul i:first-child{background:#C2252C}.tdm .ul i:last-child{background:#1E4E9A}
+.tdm .lema{font-family:'Lora',Georgia,serif;font-style:italic;font-size:15px;letter-spacing:0;color:#cfc4ae;margin-top:6px}
+.frow.main .r2{max-width:460px;text-transform:none;font-family:'Source Serif 4',Georgia,serif;font-size:14px;letter-spacing:0;line-height:1.5;color:#a89d89}
+.frow.main .r2 b{display:block;font-family:'Oswald';font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--cream);font-weight:600}
+.linkbtn{background:none;border:none;border-bottom:1px solid var(--red);color:var(--cream);padding:0;font-family:'Oswald';letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin-top:6px}
+.linkbtn:hover{color:var(--red)}
+.authors{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left;margin:22px 0}
+.authors>div{border-top:2px solid var(--red);padding-top:10px}
+.authors>div.alt{border-top-color:#1E4E9A}
+.authors b{display:block;font-family:'Oswald';letter-spacing:.15em;font-size:13px;text-transform:uppercase;color:var(--cream);margin-bottom:6px}
+.authors p{font-size:16px;line-height:1.5;color:#cfc4ae}
+.close{font-family:'Lora',Georgia,serif;font-style:italic;font-size:clamp(18px,1.8vw,22px);color:var(--cream);margin-top:18px}
+.sources{max-width:860px;margin:0 auto;text-align:left}
+.sources ul{list-style:none;margin-top:14px}
+.sources li{font-size:16px;line-height:1.5;color:#cfc4ae;padding:10px 0 10px 2.2em;text-indent:-2.2em;border-top:1px solid #2e2822}
+.sources .note{font-size:15px;color:#a89d89;margin-top:14px;line-height:1.5}
+.hint{font-size:12px;color:#5a5248;font-family:'Oswald';letter-spacing:.1em;text-transform:uppercase;margin-top:10px}
+
+.blackout{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;transition:opacity .6s;z-index:10}
+.blackout.on{opacity:1}
+
+.iconbtn{white-space:nowrap}
+@media (max-width:820px){
+  .app{padding:14px 16px 18px}
+  .top{flex-wrap:wrap;gap:10px 12px}
+  .top .brand{margin-right:auto}
+  .meter{order:5;flex-basis:100%;margin-left:0}
+  .frow.keys .kb{display:none}
+  .authors{grid-template-columns:1fr}
+  .ending{width:100%}
+  .stamp{font-size:clamp(26px,8.5vw,84px);padding:2px 14px;border-width:4px;max-width:100%}
+  .body,.cover,.reflect .duo{grid-template-columns:1fr}
+  .poster{max-height:none;margin:0}
+  .rules{grid-template-columns:1fr}
+  .meter{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">ELI<span>GE</span></div>
+    <div class="meter" title="Nivel de vigilancia">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3.2" fill="#b3261e"/></svg>
+      <span>Vigilancia</span>
+      <div class="bar"><div class="fill" id="vig"></div></div>
+    </div>
+    <div class="ends">Finales <b id="endc">0</b>/7</div>
+    <button class="iconbtn" id="home" title="Volver al inicio (R)">⌂ Inicio</button>
+    <button class="iconbtn" id="mus" title="Música (M)">♪ Música: OFF</button>
+    <button class="iconbtn" id="fs" title="Pantalla completa (F)">⛶ Pantalla</button>
+  </header>
+  <main class="stage" id="stage"></main>
+  <footer class="foot">
+    <div class="frow main">
+      <div class="tdm"><span class="te">TEMA EN</span><span class="di">DISPUTA</span><span class="ul"><i></i><i></i></span><span class="lema">Contrastar para entender</span></div>
+      <div class="r2"><b>Historia interactiva · Ilusión de elección</b>Personajes y aldea ficticios, inspirados en testimonios documentados por la ONU (2014). Complementa el video de Tema en Disputa sobre colectivismo y totalitarismo.<br><button class="linkbtn" id="src">Ver fuentes</button></div>
+    </div>
+    <div class="frow keys"><span>ELIGE · Tema en Disputa</span><span>Haz clic o toca para elegir<span class="kb"> · Atajos: 1 / 2 · M música · R inicio · F pantalla completa</span></span></div>
+  </footer>
+</div>
+<div class="blackout" id="bo"></div>
+
+<script>
+/* =========================================================
+   ILUSTRACIONES (SVG originales)
+   ========================================================= */
+const C={red:'#b3261e',redd:'#7a1712',cream:'#efe6d2',paper:'#d9ccb0',ink:'#16130f',gold:'#d8a531'};
+
+// figura humana en silueta. kind: soldier | officer | civil | old | child
+function fig(x,y,s,fill,kind='civil',flip=false){
+  let hat='',extra='',body;
+  const skirt=(kind==='old'||kind==='woman');
+  body = skirt
+    ? `<path d="M-15,-56 Q0,-62 15,-56 L18,-12 L24,40 L-24,40 L-18,-12Z"/>`
+    : `<path d="M-17,-56 Q0,-62 17,-56 L21,-8 L12,-8 L11,40 L3,40 L0,-2 L-3,40 L-11,40 L-12,-8 L-21,-8Z"/>`;
+  if(kind==='soldier'){hat=`<path d="M-12,-79 Q0,-93 12,-79 L15,-76 L-13,-76Z"/>`;
+    extra=`<rect x="14" y="-74" width="3.5" height="84" transform="rotate(18 15 -30)"/>`;}
+  if(kind==='officer'){hat=`<path d="M-14,-80 Q0,-97 14,-80 L19,-76 L-15,-76Z"/><rect x="-4" y="-86" width="8" height="4" fill="${C.red}"/>`;
+    extra=`<rect x="-17" y="-56" width="34" height="5" fill="${C.redd}" opacity=".9"/>`;}
+  if(kind==='old'){hat=`<circle cx="-9" cy="-77" r="5"/>`;}
+  const t=`translate(${x} ${y}) scale(${flip?-s:s} ${s})`;
+  return `<g transform="${t}" fill="${fill}"><circle cx="0" cy="-70" r="11"/>${hat}${body}${extra}</g>`;
+}
+// figura arrodillada
+function kneel(x,y,s,fill,old=false){
+  return `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}">
+    <circle cx="0" cy="-48" r="11"/>${old?'<circle cx="-9" cy="-55" r="5"/>':''}
+    <path d="M-16,-34 Q0,-40 16,-34 L22,0 L30,4 L30,10 L-26,10 L-22,0Z"/></g>`;
+}
+// marco de retrato oficial (vacío, con resplandor) — símbolo de la vigilancia
+function portrait(x,y,w,h){
+  let rays='';for(let i=0;i<16;i++){const a=i*Math.PI/8;rays+=`<line x1="${x+w/2}" y1="${y+h/2}" x2="${x+w/2+Math.cos(a)*w}" y2="${y+h/2+Math.sin(a)*w}" />`}
+  return `<g><g stroke="${C.gold}" stroke-width="1" opacity=".18">${rays}</g>
+   <rect x="${x-4}" y="${y-4}" width="${w+8}" height="${h+8}" fill="${C.gold}" opacity=".85"/>
+   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#5a3b22"/>
+   <circle cx="${x+w/2}" cy="${y+h*.38}" r="${w*.2}" fill="#2a1b10"/>
+   <path d="M${x+w*.16},${y+h} Q${x+w/2},${y+h*.52} ${x+w*.84},${y+h}Z" fill="#2a1b10"/>
+   <g fill="${C.cream}" opacity=".9"><circle cx="${x+w*.43}" cy="${y+h*.37}" r="1.6"/><circle cx="${x+w*.57}" cy="${y+h*.37}" r="1.6"/></g></g>`;
+}
+function star(cx,cy,r,fill){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;p+=`${cx+Math.cos(a)*rr},${cy+Math.sin(a)*rr} `}return `<polygon points="${p}" fill="${fill}"/>`}
+function hut(x,y,w,h,wall,roof){
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}"/>
+   <path d="M${x-14},${y+4} Q${x+w/2},${y-30} ${x+w+14},${y+4} L${x+w+6},${y+10} Q${x+w/2},${y-16} ${x-6},${y+10}Z" fill="${roof}"/>
+   <rect x="${x+w*.4}" y="${y+h*.35}" width="${w*.2}" height="${h*.65}" fill="${roof}" opacity=".8"/></g>`;
+}
+function speaker(x,y){return `<g><rect x="${x}" y="${y}" width="5" height="150" fill="#2a2420"/>
+  <path d="M${x+2},${y+8} l26,-14 l0,22Z M${x+2},${y+8} l-26,-14 l0,22Z" fill="#3a332c"/>
+  <g stroke="${C.cream}" stroke-width="2" fill="none" opacity=".35"><path d="M${x+34},${y-6} q8,10 0,22"/><path d="M${x+42},${y-12} q12,16 0,34"/></g></g>`}
+
+const ART={
+cover(){ // póster de portada
+  let rays='';for(let i=0;i<24;i++){const a=i*Math.PI/12;rays+=`<polygon points="300,330 ${300+Math.cos(a)*700},${330+Math.sin(a)*700} ${300+Math.cos(a+.13)*700},${330+Math.sin(a+.13)*700}"/>`}
+  return `<svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+  <rect width="600" height="800" fill="${C.red}"/>
+  <g fill="${C.redd}" opacity=".55">${rays}</g>
+  ${star(300,330,70,C.gold)}
+  <rect y="560" width="600" height="240" fill="${C.ink}"/>
+  <g>${fig(150,484,1.9,C.ink,'soldier')}${fig(300,476,2.1,'#0a0807','soldier')}${fig(450,484,1.9,C.ink,'soldier')}</g>
+  <path d="M0,560 L600,560" stroke="${C.gold}" stroke-width="4"/>
+  <text x="300" y="635" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="54" fill="${C.cream}" letter-spacing="6">OBEDECE</text>
+  <text x="300" y="672" text-anchor="middle" font-family="Oswald" font-size="18" fill="${C.gold}" letter-spacing="8">EL PARTIDO PIENSA POR TI</text>
+  </svg>`;
+},
+village(){
+  return `<svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb594"/><stop offset="1" stop-color="#a7765a"/></linearGradient></defs>
+  <rect width="800" height="330" fill="url(#sk)"/>
+  <circle cx="610" cy="120" r="40" fill="#efe0c0" opacity=".7"/>
+  <path d="M0,190 L90,120 L170,170 L260,95 L360,175 L450,120 L560,180 L660,110 L800,170 L800,330 L0,330Z" fill="#6e6155"/>
+  <path d="M0,220 L120,170 L230,210 L340,160 L470,215 L600,165 L800,215 L800,330 L0,330Z" fill="#4c433b"/>
+  <rect y="248" width="800" height="82" fill="#5b4f40"/>
+  ${hut(70,205,90,48,'#d6c8ab','#2b2724')}${hut(205,215,70,38,'#cbbd9f','#2b2724')}${hut(470,210,80,43,'#d6c8ab','#2b2724')}
+  <g><rect x="300" y="150" width="140" height="80" fill="${C.red}"/>${star(335,190,20,C.gold)}
+   <rect x="362" y="172" width="64" height="7" fill="${C.cream}"/><rect x="362" y="186" width="54" height="7" fill="${C.cream}"/><rect x="362" y="200" width="60" height="7" fill="${C.cream}"/>
+   <rect x="318" y="230" width="5" height="25" fill="#2a2420"/><rect x="418" y="230" width="5" height="25" fill="#2a2420"/></g>
+  ${speaker(600,105)}
+  <path d="M0,300 Q200,288 400,300 T800,298 L800,330 L0,330Z" fill="#3c342b"/>
+  ${fig(690,322,1.55,'#1a1612','soldier')}${fig(735,326,1.6,'#120f0c','soldier')}
+  </svg>`;
+},
+officer(){
+  return `<svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="330" fill="#3a3d36"/><rect y="250" width="800" height="80" fill="#2a2621"/>
+  <rect x="0" y="246" width="800" height="6" fill="#1b1916"/>
+  ${portrait(340,40,120,140)}
+  <g><rect x="120" y="60" width="4" height="190" fill="#1c1a17"/><path d="M124,62 L230,62 Q215,95 230,128 L124,128Z" fill="${C.red}"/>${star(160,95,14,C.gold)}</g>
+  <g><rect x="560" y="60" width="4" height="190" fill="#1c1a17"/><path d="M564,62 L670,62 Q655,95 670,128 L564,128Z" fill="${C.red}"/>${star(600,95,14,C.gold)}</g>
+  ${fig(400,250,1.5,'#14120f','officer')}
+  <rect x="250" y="235" width="300" height="20" fill="#4a3a28"/><rect x="265" y="255" width="16" height="70" fill="#3a2d1f"/><rect x="520" y="255" width="16" height="70" fill="#3a2d1f"/>
+  <rect x="300" y="226" width="60" height="9" fill="${C.paper}"/>
+  ${fig(60,340,1.9,'#0e0c0a','soldier')}${fig(130,346,1.9,'#0e0c0a','soldier',true)}${fig(700,346,1.9,'#0e0c0a','soldier',true)}${fig(760,340,1.9,'#0e0c0a','soldier')}
+  </svg>`;
+},
+house(){
+  return `<svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="330" fill="#b9a585"/><rect y="235" width="800" height="95" fill="#7a5f43"/>
+  <g stroke="#6b523a" stroke-width="2">${[0,1,2,3,4,5,6,7].map(i=>`<line x1="${i*110}" y1="235" x2="${i*110-40}" y2="330"/>`).join('')}</g>
+  ${portrait(300,30,70,85)}${portrait(420,30,70,85)}
+  <g><rect x="80" y="60" width="120" height="110" fill="#1d2a38"/><line x1="140" y1="60" x2="140" y2="170" stroke="#5a4630" stroke-width="5"/><line x1="80" y1="115" x2="200" y2="115" stroke="#5a4630" stroke-width="5"/><rect x="74" y="54" width="132" height="122" fill="none" stroke="#5a4630" stroke-width="7"/><circle cx="175" cy="85" r="9" fill="#e9e1c8" opacity=".8"/></g>
+  <rect x="330" y="250" width="200" height="16" fill="#4a3624"/><rect x="345" y="266" width="12" height="28" fill="#3a2a1c"/><rect x="503" y="266" width="12" height="28" fill="#3a2a1c"/>
+  <g><rect x="360" y="218" width="78" height="32" rx="3" fill="#2e2a24"/><circle cx="378" cy="234" r="9" fill="#1a1714"/><g fill="#d8a531">${[0,1,2,3,4].map(i=>`<rect x="${396+i*7}" y="228" width="3" height="12"/>`).join('')}</g><line x1="430" y1="218" x2="450" y2="186" stroke="#2e2a24" stroke-width="2"/></g>
+  <g><rect x="462" y="240" width="22" height="9" fill="#cfd8dc"/><rect x="484" y="242" width="6" height="5" fill="#90a4ae"/><circle cx="473" cy="244" r="16" fill="#cfe3ff" opacity=".18"/></g>
+  ${kneel(610,300,1.6,'#2a211a',true)}${kneel(690,302,1.1,'#2a211a')}
+  ${fig(60,340,1.8,'#120f0c','soldier')}
+  </svg>`;
+},
+elder(){
+  let stars='';for(let i=0;i<40;i++){stars+=`<circle cx="${(i*197)%800}" cy="${(i*83)%160}" r="${i%3?1:1.6}" fill="#fff" opacity=".6"/>`}
+  return `<svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="330" fill="#121c28"/>${stars}<circle cx="660" cy="70" r="28" fill="#e8e1cc"/><circle cx="672" cy="64" r="26" fill="#121c28"/>
+  <path d="M0,200 L120,140 L250,190 L380,130 L520,195 L650,150 L800,190 L800,330 L0,330Z" fill="#1c2633"/>
+  <rect y="255" width="800" height="75" fill="#141b24"/>
+  ${hut(420,190,180,70,'#2c3440','#0c1016')}
+  <rect x="470" y="215" width="40" height="30" fill="#e7b552" opacity=".85"/>
+  <circle cx="330" cy="240" r="70" fill="#e7b552" opacity=".12"/><circle cx="330" cy="240" r="36" fill="#e7b552" opacity=".18"/>
+  <g><line x1="330" y1="215" x2="330" y2="228" stroke="#000" stroke-width="2"/><rect x="322" y="228" width="16" height="22" rx="3" fill="#f2c867"/></g>
+  ${fig(280,300,1.5,'#07090c','soldier')}${fig(380,302,1.4,'#07090c','old',true)}
+  </svg>`;
+},
+neighbor(){
+  return `<svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="330" fill="#0f141b"/>
+  <rect x="0" y="40" width="800" height="290" fill="#1e232a"/>
+  <g stroke="#262c34" stroke-width="2">${[0,1,2,3,4,5,6].map(i=>`<line x1="0" y1="${70+i*40}" x2="800" y2="${70+i*40}"/>`).join('')}</g>
+  <rect x="120" y="90" width="150" height="120" fill="#e7b552"/><rect x="114" y="84" width="162" height="132" fill="none" stroke="#0b0d10" stroke-width="10"/>
+  ${fig(195,240,1.5,'#0b0d10','civil')}
+  <rect x="470" y="110" width="110" height="200" fill="#0b0d10"/><rect x="478" y="118" width="94" height="192" fill="#2a2018"/><circle cx="560" cy="215" r="4" fill="#8c7a5a"/>
+  <g transform="translate(660 150)"><path d="M-60,0 Q0,-40 60,0 Q0,40 -60,0Z" fill="none" stroke="${C.red}" stroke-width="4"/><circle r="15" fill="${C.red}"/><circle r="6" fill="#0f141b"/></g>
+  <rect x="440" y="250" width="160" height="34" fill="${C.red}" opacity=".85"/><text x="520" y="273" text-anchor="middle" font-family="Oswald" font-size="15" fill="${C.cream}" letter-spacing="2">인민반 · COMITÉ VECINAL</text>
+  </svg>`;
+},
+river(){
+  let stars='';for(let i=0;i<50;i++){stars+=`<circle cx="${(i*151)%800}" cy="${(i*61)%120}" r="1" fill="#fff" opacity=".5"/>`}
+  return `<svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="330" fill="#0a1119"/>${stars}
+  <path d="M0,150 L800,140 L800,165 L0,175Z" fill="#111a24"/>
+  <g fill="#f3d27a">${[480,520,540,600,640,700,720,760].map((x,i)=>`<circle cx="${x}" cy="${148+i%3*4}" r="${1.5+i%2}" opacity=".9"/>`).join('')}</g>
+  <text x="690" y="132" font-family="Oswald" font-size="12" fill="#5d6b78" letter-spacing="3">CHINA</text>
+  <rect y="170" width="800" height="100" fill="#0f2233"/>
+  <g stroke="#2b4a63" stroke-width="2" fill="none" opacity=".8">${[0,1,2,3,4].map(i=>`<path d="M${i*40},${190+i*16} q40,-8 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0"/>`).join('')}</g>
+  <polygon points="90,95 520,190 600,270 90,110" fill="#fff6c8" opacity=".14"/>
+  <g><rect x="60" y="80" width="40" height="190" fill="#151a20"/><rect x="50" y="70" width="60" height="18" fill="#1f262e"/><circle cx="95" cy="98" r="8" fill="#fff4c0"/></g>
+  <rect y="262" width="800" height="68" fill="#0b1015"/>
+  <g stroke="#1c2a22" stroke-width="3">${Array.from({length:40},(_,i)=>`<line x1="${200+i*15}" y1="330" x2="${195+i*15+(i%3)*4}" y2="${270+(i%4)*6}"/>`).join('')}</g>
+  ${kneel(430,318,1.2,'#05080b')}${kneel(475,320,1.1,'#05080b',true)}${kneel(515,322,.7,'#05080b')}${fig(360,330,1.4,'#030507','soldier')}
+  </svg>`;
+},
+paper(){
+  return `<svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="330" fill="#3a2b1d"/>
+  <g stroke="#2e2217" stroke-width="2">${[0,1,2,3,4,5,6,7,8].map(i=>`<line x1="0" y1="${i*40}" x2="800" y2="${i*40+10}"/>`).join('')}</g>
+  <g transform="rotate(-3 400 165)"><rect x="250" y="30" width="300" height="290" fill="${C.paper}"/>
+  <text x="400" y="70" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="20" fill="#2a1f15" letter-spacing="4">DECLARACIÓN · 진술서</text>
+  <g fill="#8c7d63">${[0,1,2,3,4,5,6].map(i=>`<rect x="280" y="${95+i*22}" width="${i%3?240:200}" height="6"/>`).join('')}</g>
+  <text x="290" y="125" font-family="Source Serif 4" font-style="italic" font-size="15" fill="${C.red}">elemento hostil</text>
+  <circle cx="480" cy="265" r="30" fill="none" stroke="${C.red}" stroke-width="4" opacity=".85"/>${star(480,265,14,C.red)}
+  <line x1="280" y1="290" x2="410" y2="290" stroke="#2a1f15" stroke-width="2"/><text x="282" y="306" font-family="Oswald" font-size="11" fill="#5a4b36" letter-spacing="2">FIRMA DEL SOLDADO</text></g>
+  <g transform="rotate(32 600 230)"><rect x="560" y="226" width="150" height="10" rx="3" fill="#1b1b1b"/><polygon points="560,226 540,231 560,236" fill="#c9b27a"/></g>
+  ${portrait(660,20,60,72)}
+  </svg>`;
+}
+};
+
+// arte de finales
+const END_ART={
+  dead(){return `<svg viewBox="0 0 800 260"><defs><radialGradient id="sp" cx=".5" cy=".7" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <polygon points="360,0 440,0 560,240 240,240" fill="url(#sp)"/><ellipse cx="400" cy="232" rx="120" ry="12" fill="#fff" opacity=".06"/>
+    <g transform="translate(400 222)"><path d="M-40,0 Q-40,-38 0,-40 Q40,-38 40,0Z" fill="#2c3a2a"/><path d="M-52,0 L52,0 Q44,8 0,8 Q-44,8 -52,0Z" fill="#1d271c"/>${star(0,-20,8,C.red)}</g></svg>`},
+  alive(){return `<svg viewBox="0 0 800 260">${portrait(370,10,60,72)}
+    <g transform="translate(400 180)"><path d="M-14,-46 L14,-46 L8,-10 L-8,-10Z" fill="${C.red}"/>${star(0,10,30,C.gold)}<circle r="10" cy="10" fill="${C.red}"/></g></svg>`}
+};
+
+/* =========================================================
+   HISTORIA
+   ========================================================= */
+const S={
+ inicio:{art:'village',tag:'Escena 1 · Amanecer',title:'Una aldea junto al río Tumen',
+  text:[`Corea del Norte, frontera con China. Eres <b>Ji-ho</b>, soldado raso de 19 años. Como cada mañana, los altavoces de la aldea repiten consignas del Partido.`,
+        `Hoy llega una noticia: alguien escondió una memoria USB con series del Sur. Y anoche, una familia intentó cruzar el río.`],
+  choices:[{l:'Presentarte ante el capitán',s:'Es tu deber.',to:'orden'},{l:'Fingir que no oíste nada',s:'Quizá nadie note que llegas tarde.',to:'orden2'}]},
+ orden:{art:'officer',tag:'Escena 2 · La orden',title:'El capitán Ri da una orden',
+  text:[`<span class="quote">«Registren casa por casa. Quien oculte algo es un traidor. Quien proteja a un traidor, también lo es.»</span>`,
+        `Bajo el retrato del Líder, el capitán te mira directamente a ti.`],
+  choices:[{l:'Obedecer',s:'Registrar las casas de la aldea.',to:'casa'},{l:'Avisar a los aldeanos',s:'Advertirles en secreto antes del registro.',to:'anciano'}]},
+ orden2:{art:'officer',tag:'Escena 2 · La orden',title:'Llegas tarde. Él ya lo anotó.',
+  text:[`El capitán Ri no levanta la voz: <span class="quote">«Tu retraso quedará en tu expediente. Registren casa por casa. Quien proteja a un traidor, también lo es.»</span>`,
+        `Te das cuenta de algo: aquí nada pasa desapercibido.`],
+  choices:[{l:'Obedecer',s:'Registrar las casas de la aldea.',to:'casa'},{l:'Avisar a los aldeanos',s:'Advertirles en secreto antes del registro.',to:'anciano'}]},
+ casa:{art:'house',tag:'Escena 3 · El registro',title:'La casa de la señora Choi',
+  text:[`En la tercera casa encuentras a la señora Choi y a su nieta <b>Eun-bi</b>, de diez años. Bajo una manta: una radio sintonizada en una emisora extranjera y la memoria USB.`,
+        `La niña te mira. La abuela no dice nada. En la pared, los retratos oficiales también miran.`],
+  choices:[{l:'Entregarlas al capitán',s:'Cumplir la orden.',to:'firma'},{l:'Esconder la USB',s:'Decir que no encontraste nada.',to:'vecino'}]},
+ firma:{art:'paper',tag:'Escena 4 · La firma',title:'Solo falta tu nombre',
+  text:[`El capitán sonríe: <span class="quote">«Buen soldado.»</span>`,
+        `Te entrega una declaración: la señora Choi es un “elemento hostil”. Tu firma la enviará, junto a su nieta, a un campo de trabajo.`],
+  choices:[{l:'Firmar',s:'Hacer lo que te mandan.',to:'E_leal'},{l:'Negarte a firmar',s:'Ellas no hicieron daño a nadie.',to:'E_negarse'}]},
+ vecino:{art:'neighbor',tag:'Escena 4 · Alguien vio',title:'El comité vecinal toca tu puerta',
+  text:[`Esa noche llega el jefe del <b>inminban</b>, el comité que vigila cada calle: <span class="quote">«Te vi salir de casa de los Choi con algo en el bolsillo.»</span>`,
+        `Mañana habrá una sesión pública de autocrítica.`],
+  choices:[{l:'Confesar y pedir perdón',s:'Tal vez sean indulgentes.',to:'E_confesar'},{l:'Huir hacia el río',s:'Esta misma noche.',to:'E_rio'}]},
+ anciano:{art:'elder',tag:'Escena 3 · Noche',title:'El señor Kang te pide algo más',
+  text:[`Buscas al señor Kang, el más anciano de la aldea, y le adviertes del registro. Él te toma del brazo:`,
+        `<span class="quote">«La familia Park quiere cruzar el río esta noche. Sin un soldado que conozca las patrullas, los atraparán.»</span>`],
+  choices:[{l:'Guiarlos hasta el río',s:'Conoces los turnos de guardia.',to:'cruce'},{l:'Retractarte',s:'Volver al cuartel y olvidar todo.',to:'E_retracta'}]},
+ cruce:{art:'river',tag:'Escena 4 · Medianoche',title:'El río está helado',
+  text:[`Los reflectores barren la orilla cada cuarenta segundos. La familia Park —padre, madre y un bebé— espera tu señal entre los juncos.`,
+        `Del otro lado, las luces de China.`],
+  choices:[{l:'Distraer a la patrulla',s:'Disparar al aire para que ellos crucen.',to:'E_distraer'},{l:'Cruzar con ellos',s:'Huir tú también.',to:'E_china'}]},
+
+ E_leal:{end:true,alive:true,stamp:'Sobreviviste',etitle:'Final 1 de 7 · Leal',
+  text:`Recibes una medalla de lealtad. La señora Choi y Eun-bi no regresan. Sigues vivo… pero ahora sabes cómo funciona: mañana alguien podría firmar un papel con tu nombre.`,
+  ctx:`Es el único final en el que vives, y es el que el régimen dictó desde la primera escena. Obedecer no es una elección: es la condición para existir.`},
+ E_negarse:{end:true,stamp:'Ejecutado',etitle:'Final 2 de 7 · Desobediente',
+  text:`El capitán no grita. Solo llama a dos guardias: «Un soldado que duda es un soldado que traiciona». Al amanecer, los altavoces de la aldea dicen tu nombre junto a la palabra <i>traidor</i>.`,
+  ctx:`Negarse a cumplir una orden se interpreta como deslealtad al Partido. No hay espacio para la objeción de conciencia.`},
+ E_confesar:{end:true,stamp:'Desaparecido',etitle:'Final 3 de 7 · Arrepentido',
+  text:`Confiesas frente a toda la aldea. Te aplauden por tu “honestidad”. Esa semana, un camión te lleva a un campo de prisioneros políticos. Tu familia también es castigada. Nadie vuelve a pronunciar tu nombre.`,
+  ctx:`Organizaciones de derechos humanos y la ONU han documentado campos de prisioneros políticos (kwanliso) y castigos que alcanzan a la familia del acusado (ONU, 2014, párrs. 59-61).`},
+ E_rio:{end:true,stamp:'Abatido',etitle:'Final 4 de 7 · Fugitivo',
+  text:`Corres hacia el agua. El reflector te encuentra a mitad del río. Los guardias tienen orden de disparar a quien intente cruzar.`,
+  ctx:`Huir no es una salida: es otra forma de desobedecer. La ONU pidió revocar las órdenes de disparar a matar en la frontera (ONU, 2014, recomendación 89 m).`},
+ E_retracta:{end:true,stamp:'Culpable',etitle:'Final 5 de 7 · Arrepentido tarde',
+  text:`Vuelves al cuartel e intentas olvidar. Pero al amanecer interrogan al señor Kang, y él dice tu nombre. Saber y no denunciar también es traición.`,
+  ctx:`Echarte atrás no te salvó. En un sistema de vigilancia mutua, el silencio también es un delito; la ONU pidió abolir la vigilancia vecinal del inminban (ONU, 2014, recomendación 89 h).`},
+ E_distraer:{end:true,stamp:'Abatido',etitle:'Final 6 de 7 · Sacrificio',
+  text:`Tu disparo atrae a la patrulla. La familia Park alcanza la otra orilla. Tú no. Tu valentía fue real… pero el sistema siguió exactamente igual.`,
+  ctx:`Ayudar a otros tiene un costo, y lo pagas tú. El régimen no cambia por un acto individual.`},
+ E_china:{end:true,stamp:'Repatriado',etitle:'Final 7 de 7 · Desertor',
+  text:`Llegan a China, pero sin documentos. Días después, la policía los detiene y los devuelve a Corea del Norte. Para un soldado desertor no hay segunda oportunidad.`,
+  ctx:`China suele tratar a quienes cruzan como migrantes ilegales y los devuelve, aunque enfrenten castigos graves al regresar (ONU, 2014, párrs. 42-43).`}
+};
+const END_IDS=['E_leal','E_negarse','E_confesar','E_rio','E_retracta','E_distraer','E_china'];
+
+/* =========================================================
+   MOTOR
+   ========================================================= */
+const stage=document.getElementById('stage');
+let found=new Set(), path=[], vig=0, current=null, keys=[];
+try{found=new Set(JSON.parse(localStorage.getItem('ted_elige_finales')||'[]'))}catch(e){}
+function save(){try{localStorage.setItem('ted_elige_finales',JSON.stringify([...found]))}catch(e){}}
+function setVig(v){vig=Math.min(100,v);document.getElementById('vig').style.width=vig+'%'}
+function updEnds(){document.getElementById('endc').textContent=found.size}
+
+function go(id,label){
+  if(label){ path.push(label); Music.sfx('choice'); }
+  const sc=S[id]; current=id;
+  if(sc.end){
+    found.add(id);save();updEnds();setVig(100);Music.ending(!!sc.alive);
+    const bo=document.getElementById('bo');bo.classList.add('on');
+    setTimeout(()=>{renderEnd(sc);bo.classList.remove('on')},650);
+    return;
+  }
+  setVig(vig+18);
+  Music.scene();
+  renderScene(sc);
+}
+
+function renderScene(sc){
+  keys=sc.choices.map(c=>()=>go(c.to,c.l));
+  stage.innerHTML=`<section class="screen">
+    <div class="art">${ART[sc.art]()}<span class="tag">${sc.tag}</span></div>
+    <div class="body">
+      <div class="text"><h2>${sc.title}</h2>${sc.text.map(t=>`<p>${t}</p>`).join('')}
+        ${path.length?`<div class="path">Tu ruta: ${path.map(p=>`<b>${p}</b>`).join(' → ')}</div>`:''}</div>
+      <div class="choices"><div class="q">¿Qué haces? · Haz clic o toca una opción</div>
+        ${sc.choices.map((c,i)=>`<button class="choice" data-i="${i}"><span class="k">${i+1}</span><span class="c"><span class="l">${c.l}</span><span class="s">${c.s}</span></span></button>`).join('')}
+      </div>
+    </div></section>`;
+  stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>keys[+b.dataset.i]());
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderEnd(sc){
+  keys=[restart,showTree];
+  stage.innerHTML=`<section class="ending">
+    <div class="art">${sc.alive?END_ART.alive():END_ART.dead()}</div>
+    <div class="etitle">${sc.etitle}</div>
+    <div class="stamp ${sc.alive?'alive':''}">${sc.stamp}</div>
+    <p>${sc.text}</p>
+    <div class="path" style="margin-top:14px">Tu ruta: ${path.map(p=>`<b>${p}</b>`).join(' → ')}</div>
+    <div class="ctx"><b>${sc.alive?'Lo que significa':'Contexto'}</b>${sc.ctx}</div>
+    <div class="cta"><button class="btn" id="b1">Volver a elegir</button><button class="btn ghost" id="b2">Ver todas las rutas (${found.size}/7)</button></div>
+  </section>`;
+  document.getElementById('b1').onclick=restart;document.getElementById('b2').onclick=()=>showTree();
+}
+
+function restart(){path=[];setVig(0);go('orden')}
+
+function showTree(reveal=false){
+  Music.calm();
+  keys=[restart,showReflect];
+  const N={inicio:[420,30,'Inicio'],casa:[215,105,'Obedecer'],anciano:[630,105,'Avisar'],
+    firma:[108,185,'Entregarlas'],vecino:[322,185,'Esconder USB'],cruce:[540,185,'Guiarlos'],
+    E_leal:[55,280],E_negarse:[160,280],E_confesar:[270,280],E_rio:[375,280],E_distraer:[490,280],E_china:[595,280],E_retracta:[755,280]};
+  const L=[['inicio','casa'],['inicio','anciano'],['casa','firma'],['casa','vecino'],['anciano','cruce'],['anciano','E_retracta'],
+    ['firma','E_leal'],['firma','E_negarse'],['vecino','E_confesar'],['vecino','E_rio'],['cruce','E_distraer'],['cruce','E_china']];
+  let svg=`<svg class="tree" viewBox="0 0 810 330">`;
+  L.forEach(([a,b])=>{const [x1,y1]=N[a],[x2,y2]=N[b];const isEnd=b.startsWith('E_');const show=!isEnd||found.has(b)||reveal;
+    const col=isEnd&&show?(b==='E_leal'?'#c9bfa9':C.red):'#4a4137';
+    svg+=`<path d="M${x1},${y1+12} C${x1},${(y1+y2)/2} ${x2},${(y1+y2)/2} ${x2},${y2-16}" fill="none" stroke="${col}" stroke-width="2" ${show?'':'stroke-dasharray="4 5"'}/>`});
+  Object.entries(N).forEach(([k,v])=>{const [x,y,t]=v;
+    if(k.startsWith('E_')){const sc=S[k],show=found.has(k)||reveal;const alive=sc.alive;
+      const fill=show?(alive?'#c9bfa9':C.red):'#2a2520';
+      svg+=`<g><rect x="${x-48}" y="${y-16}" width="96" height="44" fill="${fill}" stroke="${show?'none':'#8c8273'}" ${show?'':'stroke-width="1.5" stroke-dasharray="5 4"'}/>
+        <text x="${x}" y="${y+3}" text-anchor="middle" font-size="12" fill="${show?(alive?C.ink:C.cream):'#6f665a'}" font-weight="700">${show?sc.stamp.toUpperCase():'???'}</text>
+        <text x="${x}" y="${y+19}" text-anchor="middle" font-size="9.5" fill="${show?(alive?'#3a332b':'#f2c9c4'):'#5a5248'}">${show?(alive?'VIVES':'MUERES'):'sin descubrir'}</text></g>`;
+    }else{svg+=`<g><rect x="${x-56}" y="${y-12}" width="112" height="26" fill="#1f1b16" stroke="#6f665a"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="${C.cream}">${t.toUpperCase()}</text></g>`}
+  });
+  svg+=`<text x="405" y="326" text-anchor="middle" font-size="11" fill="#6f665a" letter-spacing="2">8 DECISIONES POSIBLES · 7 FINALES · 1 SOLA FORMA DE SOBREVIVIR</text></svg>`;
+  stage.innerHTML=`<section class="screen" style="text-align:center">
+    <div class="kicker">Mapa de decisiones</div><h2 style="margin-top:6px">Todas las rutas que podías tomar</h2>
+    ${svg}
+    <div class="legend"><span><i style="background:#c9bfa9"></i>Obedeciste: vives</span><span><i style="background:${C.red}"></i>Desobedeciste o ayudaste: mueres</span>${(found.size<7&&!reveal)?'<span><i style="border:1.5px dashed #8c8273"></i>Sin descubrir</span>':''}</div>
+    <div class="cta" style="justify-content:center"><button class="btn ghost" id="b1">Volver a elegir</button>${found.size<7&&!reveal?'<button class="btn ghost" id="b3">Revelar todos</button>':''}<button class="btn" id="b2">¿Tuviste elección? →</button></div>
+  </section>`;
+  document.getElementById('b1').onclick=restart;document.getElementById('b2').onclick=showReflect;
+  const b3=document.getElementById('b3');if(b3)b3.onclick=()=>showTree(true);
+}
+
+function showReflect(){
+  Music.calm();
+  keys=[restart,showSources];
+  stage.innerHTML=`<section class="screen reflect">
+    <div class="kicker">Reflexión final</div>
+    <div class="duo"><div><div class="h">¿Tuviste opciones?</div><p class="lead" style="margin:8px auto 0">Sí. En cada escena hubo dos botones.</p></div>
+      <div><div class="h no">¿Tuviste elección?</div><p class="lead" style="margin:8px auto 0">No. El sistema solo aceptaba una respuesta.</p></div></div>
+    <p class="lead" style="max-width:52ch;margin:0 auto">La interfaz ofrecía decisiones, pero el sistema —como un régimen totalitario— ya tenía decidido el resultado: <i>obedecer o desaparecer</i>. ¿Cómo se llega a un sistema así? Las lecturas no coinciden.</p>
+    <div class="authors">
+      <div><b>La escuela austriaca</b><p>Sus autores “sostenían que el socialismo desembocaría en el caos o en la tiranía precisamente por la imposibilidad de conciliar la planificación con la libertad individual” (Cubeddu, 1993/1997, p. 13).</p></div>
+      <div><b>El colectivismo</b><p>Para Hayek (1988/2020), la solidaridad del grupo pequeño no sirve para coordinar una sociedad extensa, y el socialismo pretende extenderla a toda la sociedad.</p></div>
+      <div class="alt"><b>Otra lectura</b><p>Arendt (1951) analiza el nazismo y el estalinismo como formas de totalitarismo con rasgos comunes, y la historiografía mayoritaria ubica al nazismo en la familia del fascismo y la extrema derecha (Kershaw, 2000; Paxton, 2004).</p></div>
+    </div>
+    <ol class="qs">
+      <li>¿En qué momento sentiste que tus decisiones sí importaban? ¿Cuándo dejaste de sentirlo?</li>
+      <li>Según cada lectura, ¿qué lleva a que un régimen decida por las personas? ¿En qué coinciden y en qué no?</li>
+      <li>Antes de llamar a alguien <b>totalitario</b> o <b>fascista</b>, ¿qué fuentes consultarías?</li>
+    </ol>
+    <p class="close">Contrastar para entender.</p>
+    <div class="cta" style="justify-content:center"><button class="btn ghost" id="b1">Jugar otra vez</button><button class="btn ghost" id="b3">Ver fuentes</button><button class="btn" id="b2">Volver al inicio</button></div>
+  </section>`;
+  document.getElementById('b1').onclick=restart;document.getElementById('b2').onclick=cover;document.getElementById('b3').onclick=showSources;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showSources(){
+  Music.calm();
+  keys=[cover,restart];
+  stage.innerHTML=`<section class="screen sources">
+    <div class="kicker">Fuentes</div><h2 style="margin-top:6px">De dónde sale esta historia</h2>
+    <p class="note">Ji-ho, la aldea y sus habitantes son ficticios. Los contextos de los finales se basan en el informe de la comisión de investigación de la ONU sobre Corea del Norte, y la reflexión, en los autores que también cita el video de Tema en Disputa.</p>
+    <ul>
+      <li>Arendt, H. (1951). <i>Los orígenes del totalitarismo</i>. Taurus.</li>
+      <li>Cubeddu, R. (1997). <i>La filosofía de la Escuela Austriaca</i> (J. M. de la Fuente, Trad.). Unión Editorial. (Obra original publicada en 1993)</li>
+      <li>Hayek, F. A. (2020). <i>La fatal arrogancia: Los errores del socialismo</i> (W. W. Bartley III, Ed.; L. Reig Albiol, Trad.; 4.ª ed.). Unión Editorial. (Obra original publicada en 1988)</li>
+      <li>Kershaw, I. (2000). <i>The Nazi dictatorship: Problems and perspectives of interpretation</i> (4.ª ed.). Arnold.</li>
+      <li>Organización de las Naciones Unidas [ONU], Consejo de Derechos Humanos. (2014). <i>Informe de la comisión de investigación sobre los derechos humanos en la República Popular Democrática de Corea</i> (A/HRC/25/63).</li>
+      <li>Paxton, R. O. (2004). <i>The anatomy of fascism</i>. Alfred A. Knopf.</li>
+    </ul>
+    <p class="close">Contrastar para entender.</p>
+    <div class="cta"><button class="btn ghost" id="b1">Volver al inicio</button><button class="btn" id="b2">Jugar →</button></div>
+  </section>`;
+  document.getElementById('b1').onclick=cover;document.getElementById('b2').onclick=()=>{Music.start();restart()};
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function cover(){
+  path=[];setVig(0);
+  keys=[()=>{Music.start();go('inicio')},showTree];Music.calm&&Music.calm();
+  stage.innerHTML=`<section class="screen cover">
+    <div>
+      <div class="kicker">Historia interactiva · Tema en Disputa</div>
+      <div class="big">ELI<span>GE.</span></div>
+      <p class="lead">Una historia donde tú decides… <i>o eso crees.</i></p>
+      <div class="rules"><div><b>01 · Observa</b>Lee la escena en pantalla.</div><div><b>02 · Decide</b>Haz clic o toca una de las opciones.</div><div><b>03 · Comprueba</b>Mira a dónde te llevó tu decisión.</div></div>
+      <div class="cta"><button class="btn" id="b1">Comenzar →</button>${found.size?`<button class="btn ghost" id="b2">Ver rutas (${found.size}/7)</button>`:''}<button class="btn ghost" id="b4">Fuentes</button></div>
+      <div class="hint" style="color:#a69a87">Haz clic o toca para avanzar y elegir. Activa el sonido de tu dispositivo.</div>
+      <div class="hint">Personajes y aldea ficticios, inspirados en testimonios documentados sobre Corea del Norte (ONU, 2014).</div>
+    </div>
+    <div class="poster">${ART.cover()}</div>
+  </section>`;
+  document.getElementById('b1').onclick=()=>{Music.start();go('inicio')};
+  const b2=document.getElementById('b2');if(b2)b2.onclick=()=>showTree();
+  document.getElementById('b4').onclick=showSources;
+}
+
+
+/* =========================================================
+   MÚSICA DE FONDO (generada en vivo con Web Audio, sin archivos)
+   Dron grave + melodía menor con eco + redoblante marcial
+   que se intensifica con la vigilancia. Campana en los finales.
+   ========================================================= */
+const Music=(()=>{
+  let ctx,master,drumBus,melBus,droneBus,on=false,timer,nextT=0,step=0,mode='scene',noiseBuf,lfo;
+  const BPM=72, S16=60/BPM/4;
+  const scale=[220,261.63,293.66,329.63,392,440,523.25]; // La menor pentatónica
+  let mi=2;
+  function init(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+    // reverb sencilla
+    const conv=ctx.createConvolver();const len=ctx.sampleRate*3;const ir=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+    conv.buffer=ir;const wet=ctx.createGain();wet.gain.value=.35;conv.connect(wet);wet.connect(master);
+    // dron
+    droneBus=ctx.createGain();droneBus.gain.value=.5;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;lp.Q.value=4;
+    lfo=ctx.createOscillator();lfo.frequency.value=.06;const lg=ctx.createGain();lg.gain.value=160;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
+    [55,55.4,82.4,110.2].forEach((f,i)=>{const o=ctx.createOscillator();o.type=i<2?'sawtooth':'triangle';o.frequency.value=f;const g=ctx.createGain();g.gain.value=i<2?.09:.05;o.connect(g);g.connect(lp);o.start()});
+    lp.connect(droneBus);droneBus.connect(master);droneBus.connect(conv);
+    // melodía con eco
+    melBus=ctx.createGain();melBus.gain.value=.5;
+    const dl=ctx.createDelay();dl.delayTime.value=S16*6;const fb=ctx.createGain();fb.gain.value=.38;
+    melBus.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(conv);melBus.connect(master);melBus.connect(conv);
+    // tambor
+    drumBus=ctx.createGain();drumBus.gain.value=.15;drumBus.connect(master);drumBus.connect(conv);
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.4,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  }
+  function snare(t,v){const n=ctx.createBufferSource();n.buffer=noiseBuf;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.8;
+    const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);n.connect(bp);bp.connect(g);g.connect(drumBus);n.start(t);n.stop(t+.2)}
+  function kick(t,v){const o=ctx.createOscillator();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(40,t+.3);
+    const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(drumBus);o.start(t);o.stop(t+.5)}
+  function note(t,f,d,v){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=f;const o2=ctx.createOscillator();o2.type='sine';o2.frequency.value=f/2;
+    const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);o2.connect(g);g.connect(melBus);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+  function bell(t,f,v){[1,2.76,5.4].forEach((h,i)=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f*h;const g=ctx.createGain();
+    g.gain.setValueAtTime(v/(i+1),t);g.gain.exponentialRampToValueAtTime(.0005,t+5-i);o.connect(g);g.connect(melBus);o.start(t);o.stop(t+5)})}
+  // patrón marcial de 16 pasos
+  const SN=[.9,0,.35,.3, .9,0,.35,0, .9,0,.35,.3, .9,.35,.6,.35];
+  function tick(){
+    while(nextT<ctx.currentTime+.15){
+      const t=nextT,i=step%16,intens=vig/100;
+      if(mode==='scene'){
+        if(intens>0){ if(SN[i]) snare(t,SN[i]*.25*(.35+intens)); if(i===0||i===8) kick(t,.5*(.4+intens)); }
+        if(step%8===0){ mi=Math.max(0,Math.min(scale.length-1,mi+[-2,-1,0,1,1,2][Math.floor(Math.random()*6)]));
+          if(Math.random()<.8) note(t,scale[mi],S16*7,.09); }
+        if(step%64===0) note(t,scale[0]/2,S16*30,.06);
+      }
+      nextT+=S16;step++;
+    }
+  }
+  function fade(to,sec=1.2){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(to,ctx.currentTime,sec/3)}
+  return{
+    get on(){return on},
+    sfx(type){ if(!ctx)init(); if(ctx.state==='suspended')ctx.resume();
+      const t=ctx.currentTime+.01, out=ctx.createGain(); out.gain.value=.9; out.connect(ctx.destination);
+      const clack=(at,freq,v,dur)=>{const n=ctx.createBufferSource();n.buffer=noiseBuf;const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.frequency.value=freq;hp.Q.value=1.2;
+        const g=ctx.createGain();g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);n.connect(hp);hp.connect(g);g.connect(out);n.start(at);n.stop(at+dur+.02)};
+      const thump=(at,f1,f2,v,dur,type='sine')=>{const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,at);o.frequency.exponentialRampToValueAtTime(f2,at+dur);
+        const g=ctx.createGain();g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);o.connect(g);g.connect(out);o.start(at);o.stop(at+dur+.02)};
+      if(type==='choice'){ // sello que golpea el papel: clic metálico + golpe grave
+        clack(t,3200,.5,.04); thump(t,160,55,.7,.28); clack(t+.05,900,.25,.09); thump(t+.02,420,380,.05,.12,'square'); }
+      else if(type==='hover'){ clack(t,4500,.08,.02); }
+      else { // botones de navegación: clic seco y corto
+        clack(t,2600,.35,.035); thump(t,600,300,.12,.06,'triangle'); }
+    },
+
+    start(){ if(!ctx)init(); if(ctx.state==='suspended')ctx.resume(); if(on)return; on=true;
+      nextT=ctx.currentTime+.1; timer=setInterval(tick,40); fade(.55); ui(); },
+    stop(){ if(!ctx||!on)return; on=false; fade(0,.8); setTimeout(()=>{if(!on)clearInterval(timer)},900); ui(); },
+    toggle(){ on?this.stop():this.start() },
+    scene(){ mode='scene'; if(on){droneBus.gain.setTargetAtTime(.5,ctx.currentTime,.5);} },
+    ending(alive){ mode='end'; if(!on)return; const t=ctx.currentTime+.6;
+      droneBus.gain.setTargetAtTime(.22,ctx.currentTime,.4);
+      if(alive){bell(t,220,.18);bell(t+1.6,261.63,.12);} else {kick(t,.9);bell(t+.05,110,.25);bell(t+2.4,103.8,.16);} },
+    calm(){ mode='end'; if(on) droneBus.gain.setTargetAtTime(.35,ctx.currentTime,.6); }
+  };
+  function ui(){const b=document.getElementById('mus');b.textContent='♪ Música: '+(on?'ON':'OFF');b.style.color=on?'#efe6d2':'';b.style.borderColor=on?'#b3261e':''}
+})();
+document.getElementById('mus').onclick=()=>Music.toggle();
+document.addEventListener('click',e=>{ if(e.target.closest('.btn,.iconbtn')) Music.sfx('ui'); },true);
+document.addEventListener('mouseover',e=>{ const c=e.target.closest('.choice'); if(c&&!c.contains(e.relatedTarget)) { try{Music.sfx('hover')}catch(_){} } });
+
+document.addEventListener('keydown',e=>{
+  const nav=!stage.querySelector('.choice');
+  if(e.key==='1'&&keys[0]){if(nav)Music.sfx('ui');keys[0]();}
+  else if(e.key==='2'&&keys[1]){if(nav)Music.sfx('ui');keys[1]();}
+  else if(e.key.toLowerCase()==='r')cover();
+  else if(e.key.toLowerCase()==='f')toggleFs();
+  else if(e.key.toLowerCase()==='m')Music.toggle();
+});
+function toggleFs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+document.getElementById('fs').onclick=toggleFs;
+document.getElementById('home').onclick=()=>cover();
+document.getElementById('src').onclick=()=>showSources();
+updEnds();cover();
+</script>
+</body>
+</html>
