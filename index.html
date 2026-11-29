@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ELIGE — Una historia interactiva · Tema en Disputa</title>
+<title>OBEDECE — El partido piensa por ti · Tema en Disputa</title>
 <meta name="description" content="Historia interactiva de Tema en Disputa sobre la ilusión de elección en un régimen totalitario.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Poppins:wght@700&family=Lora:ital@1&display=swap" rel="stylesheet">
@@ -167,7 +167,7 @@ h2{font-family:'Oswald';font-weight:600;font-size:clamp(24px,3vw,36px);line-heig
     </div>
     <div class="ends">Finales <b id="endc">0</b>/7</div>
     <button class="iconbtn" id="home" title="Volver al inicio (R)">⌂ Inicio</button>
-    <button class="iconbtn" id="mus" title="Música (M)">♪ Música: OFF</button>
+    <button class="iconbtn" id="mus" title="Música (M)">♪ Música: ON</button>
     <button class="iconbtn" id="fs" title="Pantalla completa (F)">⛶ Pantalla</button>
   </header>
   <main class="stage" id="stage"></main>
@@ -176,7 +176,7 @@ h2{font-family:'Oswald';font-weight:600;font-size:clamp(24px,3vw,36px);line-heig
       <div class="tdm"><span class="te">TEMA EN</span><span class="di">DISPUTA</span><span class="ul"><i></i><i></i></span><span class="lema">Contrastar para entender</span></div>
       <div class="r2"><b>Historia interactiva · Ilusión de elección</b>Personajes y aldea ficticios, inspirados en testimonios documentados por la ONU (2014). Complementa el video de Tema en Disputa sobre colectivismo y totalitarismo.<br><button class="linkbtn" id="src">Ver fuentes</button></div>
     </div>
-    <div class="frow keys"><span>ELIGE · Tema en Disputa</span><span>Haz clic o toca para elegir<span class="kb"> · Atajos: 1 / 2 · M música · R inicio · F pantalla completa</span></span></div>
+    <div class="frow keys"><span>OBEDECE · Tema en Disputa</span><span>Haz clic o toca para elegir<span class="kb"> · Atajos: 1 / 2 · M música · R inicio · F pantalla completa</span></span></div>
   </footer>
 </div>
 <div class="blackout" id="bo"></div>
@@ -571,7 +571,7 @@ function cover(){
    que se intensifica con la vigilancia. Campana en los finales.
    ========================================================= */
 const Music=(()=>{
-  let ctx,master,drumBus,melBus,droneBus,on=false,timer,nextT=0,step=0,mode='scene',noiseBuf,lfo;
+  let want=true,ctx,master,drumBus,melBus,droneBus,on=false,timer,nextT=0,step=0,mode='scene',noiseBuf,lfo;
   const BPM=72, S16=60/BPM/4;
   const scale=[220,261.63,293.66,329.63,392,440,523.25]; // La menor pentatónica
   let mi=2;
@@ -635,19 +635,25 @@ const Music=(()=>{
         clack(t,2600,.35,.035); thump(t,600,300,.12,.06,'triangle'); }
     },
 
-    start(){ if(!ctx)init(); if(ctx.state==='suspended')ctx.resume(); if(on)return; on=true;
+    start(){ if(!want)return; if(!ctx)init(); if(ctx.state==='suspended')ctx.resume(); if(on)return; on=true;
       nextT=ctx.currentTime+.1; timer=setInterval(tick,40); fade(.55); ui(); },
     stop(){ if(!ctx||!on)return; on=false; fade(0,.8); setTimeout(()=>{if(!on)clearInterval(timer)},900); ui(); },
-    toggle(){ on?this.stop():this.start() },
+    toggle(){ if(want){ want=false; this.stop(); ui(); } else { want=true; this.start(); ui(); } },
+    refresh(){ ui(); },
     scene(){ mode='scene'; if(on){droneBus.gain.setTargetAtTime(.5,ctx.currentTime,.5);} },
     ending(alive){ mode='end'; if(!on)return; const t=ctx.currentTime+.6;
       droneBus.gain.setTargetAtTime(.22,ctx.currentTime,.4);
       if(alive){bell(t,220,.18);bell(t+1.6,261.63,.12);} else {kick(t,.9);bell(t+.05,110,.25);bell(t+2.4,103.8,.16);} },
     calm(){ mode='end'; if(on) droneBus.gain.setTargetAtTime(.35,ctx.currentTime,.6); }
   };
-  function ui(){const b=document.getElementById('mus');b.textContent='♪ Música: '+(on?'ON':'OFF');b.style.color=on?'#efe6d2':'';b.style.borderColor=on?'#b3261e':''}
+  function ui(){const b=document.getElementById('mus');b.textContent='♪ Música: '+(want?'ON':'OFF');b.style.color=want?'#efe6d2':'';b.style.borderColor=want?'#b3261e':''}
 })();
 document.getElementById('mus').onclick=()=>Music.toggle();
+/* Música activada por defecto: el navegador solo permite sonido tras la primera interacción,
+   así que arranca con el primer toque, clic o tecla (salvo si ese gesto es el propio botón de música). */
+Music.refresh();
+const armMusic=e=>{ if(e.target&&e.target.closest&&e.target.closest('#mus'))return; Music.start(); };
+['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,armMusic,{once:true,capture:true}));
 document.addEventListener('click',e=>{ if(e.target.closest('.btn,.iconbtn')) Music.sfx('ui'); },true);
 document.addEventListener('mouseover',e=>{ const c=e.target.closest('.choice'); if(c&&!c.contains(e.relatedTarget)) { try{Music.sfx('hover')}catch(_){} } });
 
